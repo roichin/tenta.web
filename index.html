@@ -372,6 +372,15 @@
       font-weight: 700;
       color: #cbd5e1;
       flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .avatar-photo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
     }
 
     .thread-group-badge {
@@ -383,6 +392,7 @@
       border: 1px solid rgba(56, 189, 248, 0.35);
       color: #7dd3fc;
       letter-spacing: 0.02em;
+      flex-shrink: 0;
     }
 
     .thread-info-col {
@@ -524,6 +534,7 @@
       font-weight: 700;
       color: #7dd3fc;
       flex-shrink: 0;
+      overflow: hidden;
     }
 
     .chat-header-meta {
@@ -760,6 +771,7 @@
       font-size: 9px;
       font-weight: 700;
       color: #94a3b8;
+      overflow: hidden;
     }
 
     /* 단체 채팅방 발신자 닉네임 라벨 */
@@ -1237,12 +1249,12 @@
           </div>
 
           <div class="chat-header-actions">
-            <!-- 임시 테스트용: 배경 이미지 첨부 & 기본 복원 버튼 -->
+            <!-- 배경 이미지 첨부 & 기본 복원 버튼 (대시보드와 양방향 동기화) -->
             <input type="file" id="bgWallpaperInput" accept="image/*" class="hidden" onchange="handleWallpaperChange(event)" />
             <button type="button" class="header-icon-circle" id="bgResetBtn" title="기본 배경으로 복원" style="display: none;" onclick="resetCustomWallpaper()">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
             </button>
-            <label for="bgWallpaperInput" class="header-icon-circle" id="bgUploadTrigger" title="[테스트] 채팅 배경화면 변경">
+            <label for="bgWallpaperInput" class="header-icon-circle" id="bgUploadTrigger" title="채팅 배경화면 변경">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3" ry="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
             </label>
 
@@ -1323,20 +1335,22 @@
         name: '티네키',
         handle: '@tineki_rzel',
         initials: 'TK',
+        avatarUrl: '',
+        wallpaperUrl: '',
         color: '#7dd3fc',
         subtitle: '물리 엔진 & 피드 클립 공유',
         isGroup: false,
-        members: [{ name: '티네키', avatar: 'TK', color: '#7dd3fc' }],
+        members: [{ name: '티네키', avatar: 'TK', avatarUrl: '', color: '#7dd3fc' }],
         unread: true,
         category: 'primary',
         dateLabel: '오늘 오전 1:14',
         lastTime: '방금 전',
         messages: [
           { id: 'd0', type: 'date', text: '오늘 오전 1:14' },
-          { id: 'm1', sender: 'them', senderName: '티네키', senderAvatar: 'TK', senderColor: '#7dd3fc', text: '형 방금 피드에 올린 스샷 봤음??', time: '01:14', liked: false },
-          { id: 'm2', sender: 'them', senderName: '티네키', senderAvatar: 'TK', senderColor: '#7dd3fc', sharedPost: { author: '티네키', caption: '와 미친 이거 보셈;;' }, time: '01:15', liked: true },
+          { id: 'm1', sender: 'them', senderName: '티네키', senderAvatar: 'TK', text: '형 방금 피드에 올린 스샷 봤음??', time: '01:14', liked: false },
+          { id: 'm2', sender: 'them', senderName: '티네키', senderAvatar: 'TK', sharedPost: { author: '티네키', caption: '와 미친 이거 보셈;;' }, time: '01:15', liked: true },
           { id: 'm3', sender: 'me', text: '와 저 각도에서 스피어가 저렇게 꺾인다고? ㅋㅋㅋ 물리엔진 미쳤네', time: '01:16', liked: false },
-          { id: 'm4', sender: 'them', senderName: '티네키', senderAvatar: 'TK', senderColor: '#7dd3fc', text: '그니까요 ㅋㅋ 다중 이미지 가로 스크롤도 방금 적용돼서 연사로 3장 다 올렸어요 확인해보셈!', time: '01:18', liked: false }
+          { id: 'm4', sender: 'them', senderName: '티네키', senderAvatar: 'TK', text: '그니까요 ㅋㅋ 다중 이미지 가로 스크롤도 방금 적용돼서 연사로 3장 다 올렸어요 확인해보셈!', time: '01:18', liked: false }
         ]
       },
       leon_crew: {
@@ -1344,13 +1358,15 @@
         name: 'BANBLE LEON 코어 크루방',
         handle: '@leon_core_squad',
         initials: 'CR',
+        avatarUrl: '',
+        wallpaperUrl: '',
         color: '#38bdf8',
         subtitle: '티네키, 김낙사, 옵시디언 · 4명',
         isGroup: true,
         members: [
-          { name: '티네키', avatar: 'TK', color: '#7dd3fc' },
-          { name: '김낙사', avatar: 'KN', color: '#93c5fd' },
-          { name: '옵시디언', avatar: 'OB', color: '#cbd5e1' }
+          { name: '티네키', avatar: 'TK', avatarUrl: '', color: '#7dd3fc' },
+          { name: '김낙사', avatar: 'KN', avatarUrl: '', color: '#93c5fd' },
+          { name: '옵시디언', avatar: 'OB', avatarUrl: '', color: '#cbd5e1' }
         ],
         unread: true,
         category: 'primary',
@@ -1358,9 +1374,9 @@
         lastTime: '방금 전',
         messages: [
           { id: 'gd0', type: 'date', text: '오늘 오전 1:20' },
-          { id: 'gm1', sender: 'them', senderName: '티네키', senderAvatar: 'TK', senderColor: '#7dd3fc', text: '다들 새벽 테스트 대기 중임?', time: '01:20', liked: false },
-          { id: 'gm2', sender: 'them', senderName: '김낙사', senderAvatar: 'KN', senderColor: '#93c5fd', text: 'ㅇㅇ 나 방금 세팅 끝남 ㅋㅋ', time: '01:20', liked: false },
-          { id: 'gm3', sender: 'them', senderName: '옵시디언', senderAvatar: 'OB', senderColor: '#cbd5e1', text: '배경 글래스모피즘까지 다 올라왔습니다!', time: '01:21', liked: true }
+          { id: 'gm1', sender: 'them', senderName: '티네키', senderAvatar: 'TK', text: '다들 새벽 테스트 대기 중임?', time: '01:20', liked: false },
+          { id: 'gm2', sender: 'them', senderName: '김낙사', senderAvatar: 'KN', text: 'ㅇㅇ 나 방금 세팅 끝남 ㅋㅋ', time: '01:20', liked: false },
+          { id: 'gm3', sender: 'them', senderName: '옵시디언', senderAvatar: 'OB', text: '배경 글래스모피즘까지 다 올라왔습니다!', time: '01:21', liked: true }
         ]
       },
       naksa: {
@@ -1368,19 +1384,21 @@
         name: '김낙사',
         handle: '@naksa_kim',
         initials: 'KN',
+        avatarUrl: '',
+        wallpaperUrl: '',
         color: '#93c5fd',
         subtitle: '듀오 플레이 & 리플레이 분석',
         isGroup: false,
-        members: [{ name: '김낙사', avatar: 'KN', color: '#93c5fd' }],
+        members: [{ name: '김낙사', avatar: 'KN', avatarUrl: '', color: '#93c5fd' }],
         unread: true,
         category: 'primary',
         dateLabel: '오늘 오전 1:05',
         lastTime: '5분 전',
         messages: [
           { id: 'd1', type: 'date', text: '오늘 오전 1:05' },
-          { id: 'n1', sender: 'them', senderName: '김낙사', senderAvatar: 'KN', senderColor: '#93c5fd', text: '저기서 살아서 나가면 진심 인정함 ㅋㅋㅋ', time: '01:05', liked: false },
+          { id: 'n1', sender: 'them', senderName: '김낙사', senderAvatar: 'KN', text: '저기서 살아서 나가면 진심 인정함 ㅋㅋㅋ', time: '01:05', liked: false },
           { id: 'n2', sender: 'me', text: '방금 리플레이 돌려봤는데 0.2초 차이로 점프 뛰면 피해지긴 하더라', time: '01:08', liked: true },
-          { id: 'n3', sender: 'them', senderName: '김낙사', senderAvatar: 'KN', senderColor: '#93c5fd', text: '헐 진짜요? 오늘 저녁에 듀오 돌면서 테스트해봐요', time: '01:19', liked: false }
+          { id: 'n3', sender: 'them', senderName: '김낙사', senderAvatar: 'KN', text: '헐 진짜요? 오늘 저녁에 듀오 돌면서 테스트해봐요', time: '01:19', liked: false }
         ]
       },
       obsidian: {
@@ -1388,10 +1406,12 @@
         name: '옵시디언',
         handle: '@obsidian_ui',
         initials: 'OB',
+        avatarUrl: '',
+        wallpaperUrl: '',
         color: '#cbd5e1',
         subtitle: '스모크드 글래스 UI 디자인 랩',
         isGroup: false,
-        members: [{ name: '옵시디언', avatar: 'OB', color: '#cbd5e1' }],
+        members: [{ name: '옵시디언', avatar: 'OB', avatarUrl: '', color: '#cbd5e1' }],
         unread: false,
         category: 'primary',
         dateLabel: '어제 오후 11:42',
@@ -1399,7 +1419,7 @@
         messages: [
           { id: 'd2', type: 'date', text: '어제 오후 11:42' },
           { id: 'o1', sender: 'me', text: '스모크드 옵시디언 타일 투명도랑 채도 톤다운한 거 어때?', time: '23:42', liked: false },
-          { id: 'o2', sender: 'them', senderName: '옵시디언', senderAvatar: 'OB', senderColor: '#cbd5e1', text: 'OLED에서 잔상 하나도 없고 우하단 스틸 블루 테두리 미쳤네요 진짜 모바일 최적화 대박입니다', time: '23:45', liked: true }
+          { id: 'o2', sender: 'them', senderName: '옵시디언', senderAvatar: 'OB', text: 'OLED에서 잔상 하나도 없고 우하단 스틸 블루 테두리 미쳤네요 진짜 모바일 최적화 대박입니다', time: '23:45', liked: true }
         ]
       },
       leon_ops: {
@@ -1407,17 +1427,19 @@
         name: '레온마스터',
         handle: '@leon_master_ops',
         initials: 'LE',
+        avatarUrl: '',
+        wallpaperUrl: '',
         color: '#38bdf8',
         subtitle: 'BANBLE LEON 코어 운영 채널',
         isGroup: false,
-        members: [{ name: '레온마스터', avatar: 'LE', color: '#38bdf8' }],
+        members: [{ name: '레온마스터', avatar: 'LE', avatarUrl: '', color: '#38bdf8' }],
         unread: false,
         category: 'primary',
         dateLabel: '오늘 오전 12:30',
         lastTime: '50분 전',
         messages: [
           { id: 'd3', type: 'date', text: '오늘 오전 12:30' },
-          { id: 'l1', sender: 'them', senderName: '레온마스터', senderAvatar: 'LE', senderColor: '#38bdf8', text: '채팅 UI도 기존 타임라인이랑 톤앤매너 완벽하게 맞춰서 연결 준비 끝났습니다.', time: '00:34', liked: true },
+          { id: 'l1', sender: 'them', senderName: '레온마스터', senderAvatar: 'LE', text: '채팅 UI도 기존 타임라인이랑 톤앤매너 완벽하게 맞춰서 연결 준비 끝났습니다.', time: '00:34', liked: true },
           { id: 'l2', sender: 'me', text: '완벽하네. 말풍선에도 142도 프레넬 테두리 들어가니까 일체감 장난 아니다.', time: '00:36', liked: false }
         ]
       }
@@ -1430,6 +1452,7 @@
     let liveStateByRoom = {};
     let scenarios = [];
     let userReplyTarget = null;
+    let appliedWallpaperUrl = '';
     const triggeredClockIds = new Set();
 
     function sleep(ms) {
@@ -1443,6 +1466,13 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function renderAvatarContent(avatarUrl, fallbackInitials) {
+      if (avatarUrl) {
+        return `<img src="${escapeHtml(avatarUrl)}" alt="" class="avatar-photo-img" />`;
+      }
+      return escapeHtml(fallbackInitials || 'US');
     }
 
     function getCurrentTimeLabel() {
@@ -1464,14 +1494,20 @@
           const existing = CHAT_THREADS[d.id];
           const members = Array.isArray(data.members) && data.members.length > 0
             ? data.members
-            : (existing ? existing.members : [{ name: data.name || d.id, avatar: data.avatar || 'US', color: data.avatarColor || '#7dd3fc' }]);
+            : (existing ? existing.members : [{ name: data.name || d.id, avatar: data.avatar || 'US', avatarUrl: data.avatarUrl || '', color: data.avatarColor || '#7dd3fc' }]);
           const isGroup = Boolean(data.isGroup || members.length > 1);
+          const primaryMember = members[0];
+          const resolvedAvatarUrl = data.avatarUrl !== undefined
+            ? data.avatarUrl
+            : (!isGroup && primaryMember && primaryMember.avatarUrl ? primaryMember.avatarUrl : (existing ? existing.avatarUrl : ''));
 
           nextMap[d.id] = {
             id: d.id,
             name: data.name || d.id,
             handle: data.handle || `@${d.id}`,
             initials: data.avatar || data.initials || (data.name || d.id).slice(0, 2).toUpperCase(),
+            avatarUrl: resolvedAvatarUrl || '',
+            wallpaperUrl: data.wallpaperUrl !== undefined ? data.wallpaperUrl : (existing ? (existing.wallpaperUrl || '') : ''),
             color: data.avatarColor || data.color || (existing ? existing.color : '#7dd3fc'),
             subtitle: data.subtitle || (isGroup ? `${members.map(m => m.name).join(', ')} · ${members.length + 1}명` : '1:1 다이렉트 메시지'),
             isGroup,
@@ -1497,6 +1533,7 @@
         const activeThread = CHAT_THREADS[activeThreadId];
         if (activeThread) {
           syncRoomHeader(activeThread);
+          syncRoomWallpaper(activeThread);
           renderMessages(activeThread, false);
         }
       }
@@ -1565,19 +1602,25 @@
     });
 
     /* ======================================================
-       다중 버블 시퀀스 & 정밀 인터넷 시계 예약 연기 엔진 (단톡방 화자 지원)
+       다중 버블 시퀀스 & 정밀 인터넷 시계 예약 연기 엔진
        ====================================================== */
     function resolveBubbleSpeaker(room, bubble) {
       const defaultName = room ? room.name : '상대';
       const defaultAvatar = room ? room.initials : 'TK';
+      const defaultAvatarUrl = room ? (room.avatarUrl || '') : '';
       const defaultColor = room ? room.color : '#7dd3fc';
 
       if (!bubble || !bubble.senderName) {
-        if (room && room.isGroup && Array.isArray(room.members) && room.members.length > 0) {
+        if (room && Array.isArray(room.members) && room.members.length > 0) {
           const first = room.members[0];
-          return { name: first.name, avatar: first.avatar, color: first.color || defaultColor };
+          return {
+            name: first.name,
+            avatar: first.avatar || defaultAvatar,
+            avatarUrl: first.avatarUrl || defaultAvatarUrl,
+            color: first.color || defaultColor
+          };
         }
-        return { name: defaultName, avatar: defaultAvatar, color: defaultColor };
+        return { name: defaultName, avatar: defaultAvatar, avatarUrl: defaultAvatarUrl, color: defaultColor };
       }
 
       const matchedMember = room && Array.isArray(room.members)
@@ -1587,6 +1630,7 @@
       return {
         name: bubble.senderName,
         avatar: bubble.senderAvatar || (matchedMember ? matchedMember.avatar : bubble.senderName.slice(0, 2).toUpperCase()),
+        avatarUrl: bubble.senderAvatarUrl || (matchedMember ? (matchedMember.avatarUrl || '') : ''),
         color: bubble.senderColor || (matchedMember ? matchedMember.color : defaultColor)
       };
     }
@@ -1608,11 +1652,9 @@
       const readDelayMs = (Number(sc.readDelaySec) || 0) * 1000;
       if (readDelayMs > 0) await sleep(readDelayMs);
 
-      // POV 에뮬레이터 타임라인 이벤트(sendTimeSec 기반 동시 타이핑 + 인용 답장 + 예약 ❤️ 공감)가 있는 경우 병렬 스케줄링 실행
       if (Array.isArray(sc.timelineEvents) && sc.timelineEvents.length > 0) {
         const events = [...sc.timelineEvents].sort((a, b) => (a.sendTimeSec || 0) - (b.sendTimeSec || 0));
         const activeTypers = new Map();
-        const createdDocIdsByEventId = new Map();
 
         const syncConcurrentTypers = async () => {
           const list = Array.from(activeTypers.values());
@@ -1621,6 +1663,7 @@
             isTyping: list.length > 0,
             activeTypers: list,
             typingAvatar: primary ? primary.avatar : (room ? room.initials : 'TK'),
+            typingAvatarUrl: primary ? (primary.avatarUrl || '') : '',
             typingName: primary ? primary.name : (room ? room.name : '상대'),
             typingColor: primary ? primary.color : (room ? room.color : '#7dd3fc')
           };
@@ -1660,11 +1703,7 @@
             : null;
 
           const createdId = await pushSimulatedMessage(roomId, 'them', ev.text || '', ev.imageUrl || '', speaker, quotePayload);
-          if (createdId) {
-            createdDocIdsByEventId.set(ev.id, createdId);
-          }
 
-          // 예약된 하트 공감(likedAtSec)이 설정된 경우 해당 시각에 ❤️ 반영
           if (ev.likedAtSec !== null && ev.likedAtSec !== undefined) {
             const waitHeartMs = Math.max(200, ((Number(ev.likedAtSec) || 0) - sendSec) * 1000);
             await sleep(waitHeartMs);
@@ -1688,7 +1727,6 @@
         return;
       }
 
-      // 기존 순차 버블 시퀀스 호환 실행
       const bubbles = Array.isArray(sc.bubbles) && sc.bubbles.length > 0
         ? sc.bubbles
         : [{ pauseBeforeSec: 0, typingSec: sc.typingDurationSec || 1.4, text: sc.replyText || '', imageUrl: sc.imageUrl || '' }];
@@ -1701,11 +1739,11 @@
         if (pauseMs > 0) await sleep(pauseMs);
 
         if (typingMs > 0) {
-          await setTypingIndicator(roomId, true, speaker.avatar, speaker.name, speaker.color);
+          await setTypingIndicator(roomId, true, speaker);
           await sleep(typingMs);
         }
 
-        await setTypingIndicator(roomId, false, speaker.avatar, speaker.name, speaker.color);
+        await setTypingIndicator(roomId, false, speaker);
         const quotePayload = b.replyToText
           ? { senderName: b.replyToSender || '상대', text: b.replyToText }
           : null;
@@ -1713,11 +1751,17 @@
       }
     }
 
-    async function setTypingIndicator(roomId, isTyping, avatar, name = '', color = '#7dd3fc') {
+    async function setTypingIndicator(roomId, isTyping, speaker) {
+      const avatar = speaker ? speaker.avatar : 'TK';
+      const avatarUrl = speaker ? (speaker.avatarUrl || '') : '';
+      const name = speaker ? speaker.name : '';
+      const color = speaker ? speaker.color : '#7dd3fc';
+
       liveStateByRoom[roomId] = {
         isTyping,
-        activeTypers: isTyping ? [{ avatar, name, color }] : [],
+        activeTypers: isTyping ? [{ avatar, avatarUrl, name, color }] : [],
         typingAvatar: avatar,
+        typingAvatarUrl: avatarUrl,
         typingName: name,
         typingColor: color
       };
@@ -1741,6 +1785,7 @@
         sender,
         senderName: speaker ? speaker.name : '',
         senderAvatar: speaker ? speaker.avatar : '',
+        senderAvatarUrl: speaker ? (speaker.avatarUrl || '') : '',
         senderColor: speaker ? speaker.color : '',
         replyTo: replyTo || null,
         text,
@@ -1809,18 +1854,67 @@
     }
 
     /* ======================================================
-       UI 렌더링 및 인터랙션 (그룹핑 & 3단계 간격 + 단톡방 화자 분리)
+       UI 렌더링 및 인터랙션 (그룹핑 & 3단계 간격 + 프로필 이미지/배경화면)
        ====================================================== */
     function syncRoomHeader(thread) {
       const avatarEl = document.getElementById('roomAvatar');
       const nameEl = document.getElementById('roomName');
       const statusEl = document.getElementById('roomStatus');
       if (avatarEl) {
-        avatarEl.textContent = thread.initials;
+        avatarEl.innerHTML = renderAvatarContent(thread.avatarUrl, thread.initials);
         avatarEl.style.color = thread.color;
       }
       if (nameEl) nameEl.textContent = thread.name;
       if (statusEl) statusEl.textContent = thread.subtitle;
+    }
+
+    function applyWallpaperVisual(url) {
+      const bgLayer = document.getElementById('customChatBgLayer');
+      const triggerBtn = document.getElementById('bgUploadTrigger');
+      const resetBtn = document.getElementById('bgResetBtn');
+      const pane = document.getElementById('chatRoomPane');
+
+      if (!url) {
+        appliedWallpaperUrl = '';
+        if (bgLayer) {
+          bgLayer.classList.remove('has-image');
+          bgLayer.style.backgroundImage = '';
+        }
+        if (triggerBtn) triggerBtn.classList.remove('bg-active');
+        if (resetBtn) resetBtn.style.display = 'none';
+        if (pane) {
+          pane.classList.remove('wallpaper-glass-active');
+          pane.style.removeProperty('--outgoing-text-color');
+          pane.style.removeProperty('--outgoing-bubble-bg');
+          pane.style.removeProperty('--outgoing-bubble-shadow');
+          pane.style.removeProperty('--room-header-bg');
+          pane.style.removeProperty('--room-header-border');
+          pane.style.removeProperty('--room-header-blur');
+          pane.style.removeProperty('--room-input-dock-bg');
+          pane.style.removeProperty('--room-input-capsule-bg');
+          pane.style.removeProperty('--room-input-capsule-focus-bg');
+          pane.style.removeProperty('--room-input-capsule-shadow');
+        }
+        return;
+      }
+
+      if (appliedWallpaperUrl === url) return;
+      appliedWallpaperUrl = url;
+
+      if (bgLayer) {
+        bgLayer.style.backgroundImage = `url('${url.replace(/'/g, "\\'")}')`;
+        bgLayer.classList.add('has-image');
+      }
+      if (pane) pane.classList.add('wallpaper-glass-active');
+      if (triggerBtn) triggerBtn.classList.add('bg-active');
+      if (resetBtn) resetBtn.style.display = 'flex';
+
+      analyzeImageToneAndApply(url);
+    }
+
+    function syncRoomWallpaper(thread) {
+      if (!thread) return;
+      applyWallpaperVisual(thread.wallpaperUrl || '');
     }
 
     window.switchInboxCategory = function(cat) {
@@ -1862,7 +1956,7 @@
         itemEl.onclick = () => selectThread(thread.id, true);
 
         itemEl.innerHTML = `
-          <div class="thread-avatar" style="color: ${thread.color};">${escapeHtml(thread.initials)}</div>
+          <div class="thread-avatar" style="color: ${thread.color};">${renderAvatarContent(thread.avatarUrl, thread.initials)}</div>
           <div class="thread-info-col">
             <div class="thread-top-line">
               <div class="thread-name-group">
@@ -1890,8 +1984,10 @@
 
       activeThreadId = threadId;
       thread.unread = false;
+      clearUserReplyTarget();
 
       syncRoomHeader(thread);
+      syncRoomWallpaper(thread);
       const searchEl = document.getElementById('searchInput');
       renderThreadList(searchEl ? searchEl.value : '');
       renderMessages(thread, false);
@@ -1908,6 +2004,17 @@
     function getMsgSpeakerIdentity(msg, thread) {
       if (msg.sender === 'me') return 'me';
       return `them:${msg.senderName || thread.name}`;
+    }
+
+    function resolveSpeakerVisual(msg, thread) {
+      const name = msg.senderName || thread.name;
+      const member = Array.isArray(thread.members) ? thread.members.find(m => m.name === name) : null;
+      return {
+        name,
+        avatar: (member && member.avatar) || msg.senderAvatar || thread.initials,
+        avatarUrl: (member && member.avatarUrl) || msg.senderAvatarUrl || (!thread.isGroup ? thread.avatarUrl : '') || '',
+        color: (member && member.color) || msg.senderColor || thread.color
+      };
     }
 
     function renderMessages(thread, scrollToBottom = false) {
@@ -1979,9 +2086,7 @@
         const isContinuedByTyping = !isMe && isTypingNow && !nextIsChat && typingIdentity === curIdentity;
         const showTime = !sameNextTime && !isContinuedByTyping;
 
-        const speakerAvatar = msg.senderAvatar || thread.initials;
-        const speakerColor = msg.senderColor || thread.color;
-        const speakerName = msg.senderName || thread.name;
+        const visual = resolveSpeakerVisual(msg, thread);
 
         const row = document.createElement('div');
         row.className = `msg-row ${isMe ? 'outgoing' : 'incoming'} ${spacingClass} ${groupPosClass} ${msg.liked ? 'liked' : ''}`;
@@ -1989,7 +2094,7 @@
         let avatarHtml = '';
         if (!isMe) {
           avatarHtml = showAvatar
-            ? `<div class="msg-avatar-slot"><div class="msg-mini-avatar" style="color: ${speakerColor};">${escapeHtml(speakerAvatar)}</div></div>`
+            ? `<div class="msg-avatar-slot"><div class="msg-mini-avatar" style="color: ${visual.color};">${renderAvatarContent(visual.avatarUrl, visual.avatar)}</div></div>`
             : `<div class="msg-avatar-slot"></div>`;
         }
 
@@ -2004,7 +2109,7 @@
           contentHtml = `
             <div class="shared-post-bubble" style="position: relative; overflow: visible;" ondblclick="toggleLikeMessage(${msgKey}, ${idx})">
               <div class="shared-post-head">
-                <div style="width:20px;height:20px;border-radius:50%;background:#0b0e13;border:1px solid rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#7dd3fc;">${escapeHtml(speakerAvatar)}</div>
+                <div style="width:20px;height:20px;border-radius:50%;background:#0b0e13;border:1px solid rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#7dd3fc;overflow:hidden;">${renderAvatarContent(visual.avatarUrl, visual.avatar)}</div>
                 <span style="font-size:11.5px;font-weight:600;color:#fff;">${escapeHtml(msg.sharedPost.author)}</span>
               </div>
               <div class="shared-post-media">
@@ -2049,7 +2154,7 @@
           row.innerHTML = `
             ${avatarHtml}
             <div class="msg-incoming-stack">
-              <span class="msg-sender-name" style="color: ${speakerColor};">${escapeHtml(speakerName)}</span>
+              <span class="msg-sender-name" style="color: ${visual.color};">${escapeHtml(visual.name)}</span>
               <div class="msg-bubble-line">
                 ${contentHtml}
                 ${timeHtml}
@@ -2074,18 +2179,21 @@
           ? liveState.activeTypers
           : [{
               avatar: liveState.typingAvatar || thread.initials,
+              avatarUrl: liveState.typingAvatarUrl || (!thread.isGroup ? thread.avatarUrl : ''),
               name: liveState.typingName || thread.name,
               color: liveState.typingColor || thread.color
             }];
 
         typersList.forEach((typer, tIdx) => {
-          const typerIdentity = `them:${typer.name || thread.name}`;
+          const typerName = typer.name || thread.name;
+          const memberMatch = Array.isArray(thread.members) ? thread.members.find(m => m.name === typerName) : null;
+          const typerIdentity = `them:${typerName}`;
           const lastChatMsg = [...msgs].reverse().find(m => m.type !== 'date');
           const lastIdentity = lastChatMsg ? getMsgSpeakerIdentity(lastChatMsg, thread) : null;
           const prevIsSameSpeaker = tIdx === 0 && lastIdentity === typerIdentity;
-          const typingAvatar = typer.avatar || thread.initials;
-          const typingName = typer.name || thread.name;
-          const typingColor = typer.color || thread.color;
+          const typingAvatar = (memberMatch && memberMatch.avatar) || typer.avatar || thread.initials;
+          const typingAvatarUrl = (memberMatch && memberMatch.avatarUrl) || typer.avatarUrl || (!thread.isGroup ? thread.avatarUrl : '') || '';
+          const typingColor = (memberMatch && memberMatch.color) || typer.color || thread.color;
 
           const typingRow = document.createElement('div');
           typingRow.className = `msg-row incoming ${prevIsSameSpeaker ? 'spacing-grouped group-end' : 'spacing-turn group-single'}`;
@@ -2093,10 +2201,10 @@
           if (thread.isGroup && !prevIsSameSpeaker) {
             typingRow.innerHTML = `
               <div class="msg-avatar-slot">
-                <div class="msg-mini-avatar" style="color: ${typingColor};">${escapeHtml(typingAvatar)}</div>
+                <div class="msg-mini-avatar" style="color: ${typingColor};">${renderAvatarContent(typingAvatarUrl, typingAvatar)}</div>
               </div>
               <div class="msg-incoming-stack">
-                <span class="msg-sender-name" style="color: ${typingColor};">${escapeHtml(typingName)}</span>
+                <span class="msg-sender-name" style="color: ${typingColor};">${escapeHtml(typerName)}</span>
                 <div class="bubble-incoming">
                   <div class="typing-dots"><span></span><span></span><span></span></div>
                 </div>
@@ -2105,7 +2213,7 @@
           } else {
             typingRow.innerHTML = `
               <div class="msg-avatar-slot">
-                ${prevIsSameSpeaker ? '' : `<div class="msg-mini-avatar" style="color: ${typingColor};">${escapeHtml(typingAvatar)}</div>`}
+                ${prevIsSameSpeaker ? '' : `<div class="msg-mini-avatar" style="color: ${typingColor};">${renderAvatarContent(typingAvatarUrl, typingAvatar)}</div>`}
               </div>
               <div class="bubble-incoming">
                 <div class="typing-dots"><span></span><span></span><span></span></div>
@@ -2122,6 +2230,28 @@
         container.scrollTop = 0;
       }
     }
+
+    window.toggleLikeMessage = async function(msgId, msgIndex) {
+      const thread = CHAT_THREADS[activeThreadId];
+      if (!thread) return;
+      const msg = thread.messages.find(m => m.id === msgId) || thread.messages[msgIndex];
+      if (!msg) return;
+
+      msg.liked = !msg.liked;
+      const container = document.getElementById('messagesContainer');
+      const prevScroll = container ? container.scrollTop : 0;
+      renderMessages(thread, false);
+      if (container) container.scrollTop = prevScroll;
+
+      const builtinIds = new Set(['m1', 'm2', 'm3', 'm4', 'gm1', 'gm2', 'gm3', 'n1', 'n2', 'n3', 'o1', 'o2', 'l1', 'l2']);
+      if (isFirebaseLive && msg.id && !String(msg.id).startsWith('local_') && !builtinIds.has(msg.id)) {
+        try {
+          await updateDoc(doc(db, 'sim_messages', msg.id), { liked: msg.liked });
+        } catch (e) {
+          console.warn(e);
+        }
+      }
+    };
 
     window.setUserReplyTarget = function(msgId, msgIndex) {
       const thread = CHAT_THREADS[activeThreadId];
@@ -2193,191 +2323,207 @@
     };
 
     /* ======================================================
-       임시 테스트 기능: 채팅 배경 이미지 적용 & 이미지 대표색 추출 엔진
+       채팅 배경 이미지 적용 & 이미지 대표색 추출 엔진 (대시보드 양방향 동기화)
        ====================================================== */
     function analyzeImageToneAndApply(dataUrl) {
       const img = new Image();
+      img.crossOrigin = 'anonymous';
       img.onload = function() {
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-        const sampleSize = 48;
-        canvas.width = sampleSize;
-        canvas.height = sampleSize;
-        ctx.drawImage(img, 0, 0, sampleSize, sampleSize);
+        try {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          const sampleSize = 48;
+          canvas.width = sampleSize;
+          canvas.height = sampleSize;
+          ctx.drawImage(img, 0, 0, sampleSize, sampleSize);
 
-        const pixels = ctx.getImageData(0, 0, sampleSize, sampleSize).data;
-        let rSum = 0, gSum = 0, bSum = 0, count = 0;
+          const pixels = ctx.getImageData(0, 0, sampleSize, sampleSize).data;
+          let rSum = 0, gSum = 0, bSum = 0, count = 0;
 
-        for (let i = 0; i < pixels.length; i += 4) {
-          const r = pixels[i];
-          const g = pixels[i + 1];
-          const b = pixels[i + 2];
-          const max = Math.max(r, g, b);
-          const min = Math.min(r, g, b);
-          const sat = max === 0 ? 0 : (max - min) / max;
-          const weight = 1 + sat * 2.5;
+          for (let i = 0; i < pixels.length; i += 4) {
+            const r = pixels[i];
+            const g = pixels[i + 1];
+            const b = pixels[i + 2];
+            const max = Math.max(r, g, b);
+            const min = Math.min(r, g, b);
+            const sat = max === 0 ? 0 : (max - min) / max;
+            const weight = 1 + sat * 2.5;
 
-          rSum += r * weight;
-          gSum += g * weight;
-          bSum += b * weight;
-          count += weight;
+            rSum += r * weight;
+            gSum += g * weight;
+            bSum += b * weight;
+            count += weight;
+          }
+
+          const avgR = Math.round(rSum / count);
+          const avgG = Math.round(gSum / count);
+          const avgB = Math.round(bSum / count);
+
+          const luminance = (0.299 * avgR + 0.587 * avgG + 0.114 * avgB) / 255;
+
+          const hiR = Math.min(255, Math.round(avgR + (255 - avgR) * 0.45));
+          const hiG = Math.min(255, Math.round(avgG + (255 - avgG) * 0.45));
+          const hiB = Math.min(255, Math.round(avgB + (255 - avgB) * 0.45));
+
+          const loR = Math.max(0, Math.round(avgR * 0.55));
+          const loG = Math.max(0, Math.round(avgG * 0.55));
+          const loB = Math.max(0, Math.round(avgB * 0.55));
+
+          const topMidR = Math.min(255, Math.max(24, Math.round(avgR * 0.52 + 16)));
+          const topMidG = Math.min(255, Math.max(26, Math.round(avgG * 0.52 + 18)));
+          const topMidB = Math.min(255, Math.max(34, Math.round(avgB * 0.52 + 24)));
+
+          const topEdgeR = Math.max(16, Math.round(loR * 0.68));
+          const topEdgeG = Math.max(18, Math.round(loG * 0.68));
+          const topEdgeB = Math.max(24, Math.round(loB * 0.68));
+
+          const barR = Math.max(8, Math.round(loR * 0.38));
+          const barG = Math.max(10, Math.round(loG * 0.38));
+          const barB = Math.max(15, Math.round(loB * 0.38));
+
+          const capR = Math.max(12, Math.round(loR * 0.52));
+          const capG = Math.max(14, Math.round(loG * 0.52));
+          const capB = Math.max(20, Math.round(loB * 0.52));
+
+          const pane = document.getElementById('chatRoomPane');
+          if (!pane) return;
+
+          const textColor = luminance > 0.62 ? '#080b10' : '#ffffff';
+
+          const dynamicBg = `
+            linear-gradient(
+              142deg,
+              rgba(${loR}, ${loG}, ${loB}, 0.86) 0%,
+              rgba(${avgR}, ${avgG}, ${avgB}, 0.84) 65%,
+              rgba(${hiR}, ${hiG}, ${hiB}, 0.82) 100%
+            ) padding-box,
+            linear-gradient(
+              142deg,
+              rgba(${hiR}, ${hiG}, ${hiB}, 0.95) 0%,
+              rgba(${avgR}, ${avgG}, ${avgB}, 0.85) 55%,
+              rgba(${loR}, ${loG}, ${loB}, 0.95) 100%
+            ) border-box
+          `;
+
+          const dynamicHeaderBg = `
+            linear-gradient(
+              115deg,
+              rgba(${topEdgeR}, ${topEdgeG}, ${topEdgeB}, 0.82) 0%,
+              rgba(${topMidR}, ${topMidG}, ${topMidB}, 0.78) 55%,
+              rgba(${Math.min(255, Math.round(avgR * 0.45 + 20))}, ${Math.min(255, Math.round(avgG * 0.45 + 22))}, ${Math.min(255, Math.round(avgB * 0.45 + 28))}, 0.80) 100%
+            )
+          `;
+
+          const dynamicCapsuleBg = `
+            linear-gradient(
+              142deg,
+              rgba(${capR}, ${capG}, ${capB}, 0.84) 0%,
+              rgba(${barR}, ${barG}, ${barB}, 0.86) 55%,
+              rgba(${loR}, ${loG}, ${loB}, 0.78) 100%
+            ) padding-box,
+            linear-gradient(
+              142deg,
+              rgba(${hiR}, ${hiG}, ${hiB}, 0.55) 0%,
+              rgba(${avgR}, ${avgG}, ${avgB}, 0.45) 55%,
+              rgba(${loR}, ${loG}, ${loB}, 0.72) 100%
+            ) border-box
+          `;
+
+          const dynamicCapsuleFocusBg = `
+            linear-gradient(
+              142deg,
+              rgba(${capR}, ${capG}, ${capB}, 0.92) 0%,
+              rgba(${barR}, ${barG}, ${barB}, 0.92) 55%,
+              rgba(${loR}, ${loG}, ${loB}, 0.86) 100%
+            ) padding-box,
+            linear-gradient(
+              142deg,
+              rgba(${hiR}, ${hiG}, ${hiB}, 0.82) 0%,
+              rgba(${avgR}, ${avgG}, ${avgB}, 0.65) 55%,
+              rgba(${loR}, ${loG}, ${loB}, 0.88) 100%
+            ) border-box
+          `;
+
+          pane.style.setProperty('--outgoing-text-color', textColor);
+          pane.style.setProperty('--outgoing-bubble-bg', dynamicBg);
+          pane.style.setProperty('--outgoing-bubble-shadow', `0 8px 22px rgba(${loR}, ${loG}, ${loB}, 0.36)`);
+
+          pane.style.setProperty('--room-header-bg', dynamicHeaderBg);
+          pane.style.setProperty('--room-header-border', `rgba(${hiR}, ${hiG}, ${hiB}, 0.24)`);
+          pane.style.setProperty('--room-header-blur', 'blur(16px) saturate(135%)');
+          pane.style.setProperty('--room-input-dock-bg', `linear-gradient(180deg, rgba(${barR}, ${barG}, ${barB}, 0) 0%, rgba(${barR}, ${barG}, ${barB}, 0.88) 42%, rgba(${barR}, ${barG}, ${barB}, 0.97) 100%)`);
+          pane.style.setProperty('--room-input-capsule-bg', dynamicCapsuleBg);
+          pane.style.setProperty('--room-input-capsule-focus-bg', dynamicCapsuleFocusBg);
+          pane.style.setProperty('--room-input-capsule-shadow', `0 10px 28px rgba(${barR}, ${barG}, ${barB}, 0.72)`);
+        } catch (err) {
+          console.warn('External wallpaper CORS canvas tint skipped:', err?.message);
         }
-
-        const avgR = Math.round(rSum / count);
-        const avgG = Math.round(gSum / count);
-        const avgB = Math.round(bSum / count);
-
-        const luminance = (0.299 * avgR + 0.587 * avgG + 0.114 * avgB) / 255;
-
-        const hiR = Math.min(255, Math.round(avgR + (255 - avgR) * 0.45));
-        const hiG = Math.min(255, Math.round(avgG + (255 - avgG) * 0.45));
-        const hiB = Math.min(255, Math.round(avgB + (255 - avgB) * 0.45));
-
-        const loR = Math.max(0, Math.round(avgR * 0.55));
-        const loG = Math.max(0, Math.round(avgG * 0.55));
-        const loB = Math.max(0, Math.round(avgB * 0.55));
-
-        const topMidR = Math.min(255, Math.max(24, Math.round(avgR * 0.52 + 16)));
-        const topMidG = Math.min(255, Math.max(26, Math.round(avgG * 0.52 + 18)));
-        const topMidB = Math.min(255, Math.max(34, Math.round(avgB * 0.52 + 24)));
-
-        const topEdgeR = Math.max(16, Math.round(loR * 0.68));
-        const topEdgeG = Math.max(18, Math.round(loG * 0.68));
-        const topEdgeB = Math.max(24, Math.round(loB * 0.68));
-
-        const barR = Math.max(8, Math.round(loR * 0.38));
-        const barG = Math.max(10, Math.round(loG * 0.38));
-        const barB = Math.max(15, Math.round(loB * 0.38));
-
-        const capR = Math.max(12, Math.round(loR * 0.52));
-        const capG = Math.max(14, Math.round(loG * 0.52));
-        const capB = Math.max(20, Math.round(loB * 0.52));
-
-        const pane = document.getElementById('chatRoomPane');
-        if (!pane) return;
-
-        const textColor = luminance > 0.62 ? '#080b10' : '#ffffff';
-
-        const dynamicBg = `
-          linear-gradient(
-            142deg,
-            rgba(${loR}, ${loG}, ${loB}, 0.86) 0%,
-            rgba(${avgR}, ${avgG}, ${avgB}, 0.84) 65%,
-            rgba(${hiR}, ${hiG}, ${hiB}, 0.82) 100%
-          ) padding-box,
-          linear-gradient(
-            142deg,
-            rgba(${hiR}, ${hiG}, ${hiB}, 0.95) 0%,
-            rgba(${avgR}, ${avgG}, ${avgB}, 0.85) 55%,
-            rgba(${loR}, ${loG}, ${loB}, 0.95) 100%
-          ) border-box
-        `;
-
-        const dynamicHeaderBg = `
-          linear-gradient(
-            115deg,
-            rgba(${topEdgeR}, ${topEdgeG}, ${topEdgeB}, 0.82) 0%,
-            rgba(${topMidR}, ${topMidG}, ${topMidB}, 0.78) 55%,
-            rgba(${Math.min(255, Math.round(avgR * 0.45 + 20))}, ${Math.min(255, Math.round(avgG * 0.45 + 22))}, ${Math.min(255, Math.round(avgB * 0.45 + 28))}, 0.80) 100%
-          )
-        `;
-
-        const dynamicCapsuleBg = `
-          linear-gradient(
-            142deg,
-            rgba(${capR}, ${capG}, ${capB}, 0.84) 0%,
-            rgba(${barR}, ${barG}, ${barB}, 0.86) 55%,
-            rgba(${loR}, ${loG}, ${loB}, 0.78) 100%
-          ) padding-box,
-          linear-gradient(
-            142deg,
-            rgba(${hiR}, ${hiG}, ${hiB}, 0.55) 0%,
-            rgba(${avgR}, ${avgG}, ${avgB}, 0.45) 55%,
-            rgba(${loR}, ${loG}, ${loB}, 0.72) 100%
-          ) border-box
-        `;
-
-        const dynamicCapsuleFocusBg = `
-          linear-gradient(
-            142deg,
-            rgba(${capR}, ${capG}, ${capB}, 0.92) 0%,
-            rgba(${barR}, ${barG}, ${barB}, 0.92) 55%,
-            rgba(${loR}, ${loG}, ${loB}, 0.86) 100%
-          ) padding-box,
-          linear-gradient(
-            142deg,
-            rgba(${hiR}, ${hiG}, ${hiB}, 0.82) 0%,
-            rgba(${avgR}, ${avgG}, ${avgB}, 0.65) 55%,
-            rgba(${loR}, ${loG}, ${loB}, 0.88) 100%
-          ) border-box
-        `;
-
-        pane.style.setProperty('--outgoing-text-color', textColor);
-        pane.style.setProperty('--outgoing-bubble-bg', dynamicBg);
-        pane.style.setProperty('--outgoing-bubble-shadow', `0 8px 22px rgba(${loR}, ${loG}, ${loB}, 0.36)`);
-
-        pane.style.setProperty('--room-header-bg', dynamicHeaderBg);
-        pane.style.setProperty('--room-header-border', `rgba(${hiR}, ${hiG}, ${hiB}, 0.24)`);
-        pane.style.setProperty('--room-header-blur', 'blur(16px) saturate(135%)');
-        pane.style.setProperty('--room-input-dock-bg', `linear-gradient(180deg, rgba(${barR}, ${barG}, ${barB}, 0) 0%, rgba(${barR}, ${barG}, ${barB}, 0.88) 42%, rgba(${barR}, ${barG}, ${barB}, 0.97) 100%)`);
-        pane.style.setProperty('--room-input-capsule-bg', dynamicCapsuleBg);
-        pane.style.setProperty('--room-input-capsule-focus-bg', dynamicCapsuleFocusBg);
-        pane.style.setProperty('--room-input-capsule-shadow', `0 10px 28px rgba(${barR}, ${barG}, ${barB}, 0.72)`);
       };
       img.src = dataUrl;
     }
 
-    window.handleWallpaperChange = function(event) {
+    function compressWallpaperFile(file, maxDim = 960, quality = 0.8) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.handleWallpaperChange = async function(event) {
       const file = event.target.files[0];
       if (!file) return;
 
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const dataUrl = e.target.result;
-        const bgLayer = document.getElementById('customChatBgLayer');
-        const triggerBtn = document.getElementById('bgUploadTrigger');
-        const resetBtn = document.getElementById('bgResetBtn');
-        const pane = document.getElementById('chatRoomPane');
+      try {
+        const compressedUrl = await compressWallpaperFile(file, 960, 0.8);
+        const thread = CHAT_THREADS[activeThreadId];
+        if (thread) thread.wallpaperUrl = compressedUrl;
+        applyWallpaperVisual(compressedUrl);
 
-        if (bgLayer) {
-          bgLayer.style.backgroundImage = `url('${dataUrl}')`;
-          bgLayer.classList.add('has-image');
+        if (isFirebaseLive && activeThreadId) {
+          await setDoc(doc(db, 'sim_threads', activeThreadId), { wallpaperUrl: compressedUrl }, { merge: true });
         }
-        if (pane) pane.classList.add('wallpaper-glass-active');
-        if (triggerBtn) triggerBtn.classList.add('bg-active');
-        if (resetBtn) resetBtn.style.display = 'flex';
-
-        analyzeImageToneAndApply(dataUrl);
-      };
-      reader.readAsDataURL(file);
+      } catch (e) {
+        console.warn('Wallpaper upload error:', e);
+      }
       event.target.value = '';
     };
 
-    window.resetCustomWallpaper = function() {
-      const bgLayer = document.getElementById('customChatBgLayer');
-      const triggerBtn = document.getElementById('bgUploadTrigger');
-      const resetBtn = document.getElementById('bgResetBtn');
-      const pane = document.getElementById('chatRoomPane');
+    window.resetCustomWallpaper = async function() {
+      const thread = CHAT_THREADS[activeThreadId];
+      if (thread) thread.wallpaperUrl = '';
+      applyWallpaperVisual('');
 
-      if (bgLayer) {
-        bgLayer.classList.remove('has-image');
-        bgLayer.style.backgroundImage = '';
-      }
-      if (triggerBtn) triggerBtn.classList.remove('bg-active');
-      if (resetBtn) resetBtn.style.display = 'none';
-
-      if (pane) {
-        pane.classList.remove('wallpaper-glass-active');
-        pane.style.removeProperty('--outgoing-text-color');
-        pane.style.removeProperty('--outgoing-bubble-bg');
-        pane.style.removeProperty('--outgoing-bubble-shadow');
-        pane.style.removeProperty('--room-header-bg');
-        pane.style.removeProperty('--room-header-border');
-        pane.style.removeProperty('--room-header-blur');
-        pane.style.removeProperty('--room-input-dock-bg');
-        pane.style.removeProperty('--room-input-capsule-bg');
-        pane.style.removeProperty('--room-input-capsule-focus-bg');
-        pane.style.removeProperty('--room-input-capsule-shadow');
+      if (isFirebaseLive && activeThreadId) {
+        try {
+          await setDoc(doc(db, 'sim_threads', activeThreadId), { wallpaperUrl: '' }, { merge: true });
+        } catch (e) {
+          console.warn(e);
+        }
       }
     };
 
