@@ -935,6 +935,71 @@
       display: block;
     }
 
+    .msg-quote-block {
+      font-size: 11.2px;
+      line-height: 1.32;
+      padding: 5px 9px;
+      margin-bottom: 6px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.28);
+      border-left: 2.5px solid #38bdf8;
+      color: #cbd5e1;
+      max-width: 100%;
+    }
+
+    .msg-quote-author {
+      font-weight: 700;
+      font-size: 10.5px;
+      color: #7dd3fc;
+      margin-bottom: 1px;
+    }
+
+    .msg-reply-icon-btn {
+      opacity: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #94a3b8;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+      margin-bottom: 2px;
+    }
+
+    .msg-row:hover .msg-reply-icon-btn {
+      opacity: 1;
+    }
+
+    .msg-reply-icon-btn:hover {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #ffffff;
+    }
+
+    .chat-reply-preview-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      margin-bottom: 8px;
+      border-radius: 14px;
+      background: rgba(16, 22, 32, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .chat-reply-preview-bar.active {
+      display: flex;
+    }
+
     .msg-time-hint {
       font-size: 10px;
       color: #64748b;
@@ -1197,6 +1262,14 @@
 
         <!-- 하단 플로팅 글래스 입력 슬롯 -->
         <div class="chat-input-dock">
+          <div class="chat-reply-preview-bar" id="chatReplyPreviewBar">
+            <div style="min-width: 0; flex: 1;">
+              <div id="chatReplyPreviewAuthor" style="font-size: 10.5px; font-weight: 700; color: #38bdf8;">답장 대상</div>
+              <div id="chatReplyPreviewText" style="font-size: 12px; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></div>
+            </div>
+            <button type="button" onclick="clearUserReplyTarget()" style="color: #94a3b8; font-size: 13px; padding: 2px 6px; cursor: pointer;">✕</button>
+          </div>
+
           <form class="chat-input-capsule" onsubmit="sendMessage(event)">
             <label for="chatImageInput" class="input-attach-btn" title="미디어 첨부">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
@@ -1356,6 +1429,7 @@
     let liveMessagesByRoom = {};
     let liveStateByRoom = {};
     let scenarios = [];
+    let userReplyTarget = null;
     const triggeredClockIds = new Set();
 
     function sleep(ms) {
@@ -1534,6 +1608,87 @@
       const readDelayMs = (Number(sc.readDelaySec) || 0) * 1000;
       if (readDelayMs > 0) await sleep(readDelayMs);
 
+      // POV 에뮬레이터 타임라인 이벤트(sendTimeSec 기반 동시 타이핑 + 인용 답장 + 예약 ❤️ 공감)가 있는 경우 병렬 스케줄링 실행
+      if (Array.isArray(sc.timelineEvents) && sc.timelineEvents.length > 0) {
+        const events = [...sc.timelineEvents].sort((a, b) => (a.sendTimeSec || 0) - (b.sendTimeSec || 0));
+        const activeTypers = new Map();
+        const createdDocIdsByEventId = new Map();
+
+        const syncConcurrentTypers = async () => {
+          const list = Array.from(activeTypers.values());
+          const primary = list[0] || null;
+          liveStateByRoom[roomId] = {
+            isTyping: list.length > 0,
+            activeTypers: list,
+            typingAvatar: primary ? primary.avatar : (room ? room.initials : 'TK'),
+            typingName: primary ? primary.name : (room ? room.name : '상대'),
+            typingColor: primary ? primary.color : (room ? room.color : '#7dd3fc')
+          };
+          const activeThread = CHAT_THREADS[activeThreadId];
+          if (activeThread && activeThread.id === roomId) {
+            renderMessages(activeThread, true);
+          }
+          if (isFirebaseLive) {
+            try {
+              await setDoc(doc(db, 'sim_live_state', roomId), liveStateByRoom[roomId], { merge: true });
+            } catch (e) {
+              console.warn(e);
+            }
+          }
+        };
+
+        const tasks = events.map(async (ev) => {
+          const speaker = resolveBubbleSpeaker(room, ev);
+          const sendSec = Math.max(0, Number(ev.sendTimeSec) || 0);
+          const typingSec = Math.max(0, Number(ev.typingSec) || 0);
+          const startSec = Math.max(0, sendSec - typingSec);
+
+          if (startSec > 0) {
+            await sleep(startSec * 1000);
+          }
+
+          if (typingSec > 0) {
+            activeTypers.set(ev.id, speaker);
+            await syncConcurrentTypers();
+            await sleep((sendSec - startSec) * 1000);
+            activeTypers.delete(ev.id);
+            await syncConcurrentTypers();
+          }
+
+          const quotePayload = ev.replyToText
+            ? { senderName: ev.replyToSender || '상대', text: ev.replyToText }
+            : null;
+
+          const createdId = await pushSimulatedMessage(roomId, 'them', ev.text || '', ev.imageUrl || '', speaker, quotePayload);
+          if (createdId) {
+            createdDocIdsByEventId.set(ev.id, createdId);
+          }
+
+          // 예약된 하트 공감(likedAtSec)이 설정된 경우 해당 시각에 ❤️ 반영
+          if (ev.likedAtSec !== null && ev.likedAtSec !== undefined) {
+            const waitHeartMs = Math.max(200, ((Number(ev.likedAtSec) || 0) - sendSec) * 1000);
+            await sleep(waitHeartMs);
+            if (createdId && isFirebaseLive && !String(createdId).startsWith('local_')) {
+              try {
+                await updateDoc(doc(db, 'sim_messages', createdId), { liked: true });
+              } catch (e) {
+                console.warn(e);
+              }
+            } else if (room) {
+              const targetLocal = room.messages.find(m => m.id === createdId);
+              if (targetLocal) {
+                targetLocal.liked = true;
+                if (activeThreadId === roomId) renderMessages(room, false);
+              }
+            }
+          }
+        });
+
+        await Promise.all(tasks);
+        return;
+      }
+
+      // 기존 순차 버블 시퀀스 호환 실행
       const bubbles = Array.isArray(sc.bubbles) && sc.bubbles.length > 0
         ? sc.bubbles
         : [{ pauseBeforeSec: 0, typingSec: sc.typingDurationSec || 1.4, text: sc.replyText || '', imageUrl: sc.imageUrl || '' }];
@@ -1551,31 +1706,35 @@
         }
 
         await setTypingIndicator(roomId, false, speaker.avatar, speaker.name, speaker.color);
-        await pushSimulatedMessage(roomId, 'them', b.text || '', b.imageUrl || '', speaker);
+        const quotePayload = b.replyToText
+          ? { senderName: b.replyToSender || '상대', text: b.replyToText }
+          : null;
+        await pushSimulatedMessage(roomId, 'them', b.text || '', b.imageUrl || '', speaker, quotePayload);
       }
     }
 
     async function setTypingIndicator(roomId, isTyping, avatar, name = '', color = '#7dd3fc') {
-      liveStateByRoom[roomId] = { isTyping, typingAvatar: avatar, typingName: name, typingColor: color };
+      liveStateByRoom[roomId] = {
+        isTyping,
+        activeTypers: isTyping ? [{ avatar, name, color }] : [],
+        typingAvatar: avatar,
+        typingName: name,
+        typingColor: color
+      };
       const activeThread = CHAT_THREADS[activeThreadId];
       if (activeThread && activeThread.id === roomId) {
         renderMessages(activeThread, true);
       }
       if (isFirebaseLive) {
         try {
-          await setDoc(doc(db, 'sim_live_state', roomId), {
-            isTyping,
-            typingAvatar: avatar,
-            typingName: name,
-            typingColor: color
-          }, { merge: true });
+          await setDoc(doc(db, 'sim_live_state', roomId), liveStateByRoom[roomId], { merge: true });
         } catch (e) {
           console.warn(e);
         }
       }
     }
 
-    async function pushSimulatedMessage(roomId, sender, text, imageUrl = '', speaker = null) {
+    async function pushSimulatedMessage(roomId, sender, text, imageUrl = '', speaker = null, replyTo = null) {
       const nowTime = getCurrentTimeLabel();
       const msgObj = {
         threadId: roomId,
@@ -1583,6 +1742,7 @@
         senderName: speaker ? speaker.name : '',
         senderAvatar: speaker ? speaker.avatar : '',
         senderColor: speaker ? speaker.color : '',
+        replyTo: replyTo || null,
         text,
         imageUrl,
         time: nowTime,
@@ -1592,16 +1752,17 @@
 
       if (isFirebaseLive) {
         try {
-          await addDoc(collection(db, 'sim_messages'), msgObj);
-          return;
+          const ref = await addDoc(collection(db, 'sim_messages'), msgObj);
+          return ref.id;
         } catch (e) {
           console.warn(e);
         }
       }
 
       const room = CHAT_THREADS[roomId];
+      const localId = 'local_' + Date.now() + Math.random();
       if (room) {
-        room.messages.push({ id: 'local_' + Date.now() + Math.random(), ...msgObj });
+        room.messages.push({ id: localId, ...msgObj });
         room.lastTime = '방금 전';
         const searchEl = document.getElementById('searchInput');
         renderThreadList(searchEl ? searchEl.value : '');
@@ -1609,6 +1770,7 @@
           renderMessages(room, true);
         }
       }
+      return localId;
     }
 
     setInterval(() => {
@@ -1833,6 +1995,9 @@
 
         const imgSrc = msg.image || msg.imageUrl || '';
         const msgKey = msg.id ? `'${msg.id}'` : idx;
+        const quoteHtml = msg.replyTo && msg.replyTo.text
+          ? `<div class="msg-quote-block"><div class="msg-quote-author">↩ ${escapeHtml(msg.replyTo.senderName || '상대')}</div><div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(msg.replyTo.text)}</div></div>`
+          : '';
         let contentHtml = '';
 
         if (msg.sharedPost) {
@@ -1856,6 +2021,7 @@
                 <img src="${imgSrc}" alt="전송 이미지" style="max-width: 200px; max-height: 220px; border-radius: 14px; display: block; object-fit: contain; background: #000;" />
               </div>
               <div class="${isMe ? 'bubble-outgoing' : 'bubble-incoming'}">
+                ${quoteHtml}
                 ${escapeHtml(msg.text)}
                 <span class="msg-heart-reaction">❤️</span>
               </div>
@@ -1870,13 +2036,14 @@
           `;
         } else {
           contentHtml = `
-            <div class="${isMe ? 'bubble-outgoing' : 'bubble-incoming'}" ondblclick="toggleLikeMessage(${msgKey}, ${idx})">${escapeHtml(msg.text)}<span class="msg-heart-reaction">❤️</span></div>
+            <div class="${isMe ? 'bubble-outgoing' : 'bubble-incoming'}" ondblclick="toggleLikeMessage(${msgKey}, ${idx})">${quoteHtml}${escapeHtml(msg.text)}<span class="msg-heart-reaction">❤️</span></div>
           `;
         }
 
         const timeHtml = showTime && msg.time
           ? `<span class="msg-time-hint">${escapeHtml(msg.time)}</span>`
           : '';
+        const replyBtnHtml = `<button type="button" class="msg-reply-icon-btn" title="답장하기" onclick="setUserReplyTarget(${msgKey}, ${idx})">↩</button>`;
 
         if (!isMe && thread.isGroup && showAvatar) {
           row.innerHTML = `
@@ -1886,6 +2053,7 @@
               <div class="msg-bubble-line">
                 ${contentHtml}
                 ${timeHtml}
+                ${replyBtnHtml}
               </div>
             </div>
           `;
@@ -1894,6 +2062,7 @@
             ${avatarHtml}
             ${contentHtml}
             ${timeHtml}
+            ${replyBtnHtml}
           `;
         }
 
@@ -1901,39 +2070,50 @@
       });
 
       if (isTypingNow) {
-        const lastChatMsg = [...msgs].reverse().find(m => m.type !== 'date');
-        const lastIdentity = lastChatMsg ? getMsgSpeakerIdentity(lastChatMsg, thread) : null;
-        const prevIsSameSpeaker = lastIdentity === typingIdentity;
-        const typingAvatar = liveState.typingAvatar || thread.initials;
-        const typingName = liveState.typingName || thread.name;
-        const typingColor = liveState.typingColor || thread.color;
+        const typersList = Array.isArray(liveState.activeTypers) && liveState.activeTypers.length > 0
+          ? liveState.activeTypers
+          : [{
+              avatar: liveState.typingAvatar || thread.initials,
+              name: liveState.typingName || thread.name,
+              color: liveState.typingColor || thread.color
+            }];
 
-        const typingRow = document.createElement('div');
-        typingRow.className = `msg-row incoming ${prevIsSameSpeaker ? 'spacing-grouped group-end' : 'spacing-turn group-single'}`;
+        typersList.forEach((typer, tIdx) => {
+          const typerIdentity = `them:${typer.name || thread.name}`;
+          const lastChatMsg = [...msgs].reverse().find(m => m.type !== 'date');
+          const lastIdentity = lastChatMsg ? getMsgSpeakerIdentity(lastChatMsg, thread) : null;
+          const prevIsSameSpeaker = tIdx === 0 && lastIdentity === typerIdentity;
+          const typingAvatar = typer.avatar || thread.initials;
+          const typingName = typer.name || thread.name;
+          const typingColor = typer.color || thread.color;
 
-        if (thread.isGroup && !prevIsSameSpeaker) {
-          typingRow.innerHTML = `
-            <div class="msg-avatar-slot">
-              <div class="msg-mini-avatar" style="color: ${typingColor};">${escapeHtml(typingAvatar)}</div>
-            </div>
-            <div class="msg-incoming-stack">
-              <span class="msg-sender-name" style="color: ${typingColor};">${escapeHtml(typingName)}</span>
+          const typingRow = document.createElement('div');
+          typingRow.className = `msg-row incoming ${prevIsSameSpeaker ? 'spacing-grouped group-end' : 'spacing-turn group-single'}`;
+
+          if (thread.isGroup && !prevIsSameSpeaker) {
+            typingRow.innerHTML = `
+              <div class="msg-avatar-slot">
+                <div class="msg-mini-avatar" style="color: ${typingColor};">${escapeHtml(typingAvatar)}</div>
+              </div>
+              <div class="msg-incoming-stack">
+                <span class="msg-sender-name" style="color: ${typingColor};">${escapeHtml(typingName)}</span>
+                <div class="bubble-incoming">
+                  <div class="typing-dots"><span></span><span></span><span></span></div>
+                </div>
+              </div>
+            `;
+          } else {
+            typingRow.innerHTML = `
+              <div class="msg-avatar-slot">
+                ${prevIsSameSpeaker ? '' : `<div class="msg-mini-avatar" style="color: ${typingColor};">${escapeHtml(typingAvatar)}</div>`}
+              </div>
               <div class="bubble-incoming">
                 <div class="typing-dots"><span></span><span></span><span></span></div>
               </div>
-            </div>
-          `;
-        } else {
-          typingRow.innerHTML = `
-            <div class="msg-avatar-slot">
-              ${prevIsSameSpeaker ? '' : `<div class="msg-mini-avatar" style="color: ${typingColor};">${escapeHtml(typingAvatar)}</div>`}
-            </div>
-            <div class="bubble-incoming">
-              <div class="typing-dots"><span></span><span></span><span></span></div>
-            </div>
-          `;
-        }
-        container.appendChild(typingRow);
+            `;
+          }
+          container.appendChild(typingRow);
+        });
       }
 
       if (scrollToBottom) {
@@ -1943,26 +2123,32 @@
       }
     }
 
-    window.toggleLikeMessage = async function(msgId, msgIndex) {
+    window.setUserReplyTarget = function(msgId, msgIndex) {
       const thread = CHAT_THREADS[activeThreadId];
       if (!thread) return;
       const msg = thread.messages.find(m => m.id === msgId) || thread.messages[msgIndex];
       if (!msg) return;
 
-      msg.liked = !msg.liked;
-      const container = document.getElementById('messagesContainer');
-      const prevScroll = container ? container.scrollTop : 0;
-      renderMessages(thread, false);
-      if (container) container.scrollTop = prevScroll;
+      const senderLabel = msg.sender === 'me' ? '나' : (msg.senderName || thread.name);
+      const summaryText = msg.sharedPost ? msg.sharedPost.caption : (msg.text || '[사진]');
+      userReplyTarget = { senderName: senderLabel, text: summaryText };
 
-      const staticIds = ['m1', 'm2', 'm3', 'm4', 'gm1', 'gm2', 'gm3', 'n1', 'n2', 'n3', 'o1', 'o2', 'l1', 'l2'];
-      if (isFirebaseLive && msg.id && !String(msg.id).startsWith('local_') && !staticIds.includes(msg.id)) {
-        try {
-          await updateDoc(doc(db, 'sim_messages', msg.id), { liked: msg.liked });
-        } catch (e) {
-          console.warn(e);
-        }
+      const bar = document.getElementById('chatReplyPreviewBar');
+      const authorEl = document.getElementById('chatReplyPreviewAuthor');
+      const textEl = document.getElementById('chatReplyPreviewText');
+      if (bar && authorEl && textEl) {
+        authorEl.textContent = `${senderLabel}에게 답장`;
+        textEl.textContent = summaryText;
+        bar.classList.add('active');
       }
+      const input = document.getElementById('messageInput');
+      if (input) input.focus();
+    };
+
+    window.clearUserReplyTarget = function() {
+      userReplyTarget = null;
+      const bar = document.getElementById('chatReplyPreviewBar');
+      if (bar) bar.classList.remove('active');
     };
 
     window.toggleSendButton = function() {
@@ -1984,10 +2170,12 @@
       const text = input.value.trim();
       if (!text) return;
 
+      const replyPayload = userReplyTarget ? { ...userReplyTarget } : null;
       input.value = '';
+      clearUserReplyTarget();
       toggleSendButton();
 
-      await pushSimulatedMessage(activeThreadId, 'me', text, '');
+      await pushSimulatedMessage(activeThreadId, 'me', text, '', null, replyPayload);
       evaluateUserTrigger(activeThreadId, text);
     };
 
